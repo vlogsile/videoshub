@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unlock Video</title>
     <script src="https://telegram.org"></script>
-    <script src='https://libtl.com' data-zone='12444080' data-sdk='show_12444080'></script>
+    <script src='https://libtl.com' data-zone='12445416' data-sdk='show_12445416'></script>
     <style>
         body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 30px 20px; }
         .card { background: #1e1e1e; padding: 25px; border-radius: 15px; max-width: 400px; margin: auto; }
@@ -43,8 +43,8 @@
             btn.disabled = true;
             status.innerText = "Loading ad, please wait...";
 
-            if (typeof show_12444080 === 'function') {
-                show_12444080().then(() => {
+            if (typeof show_12445416 === 'function') {
+                show_12445416().then(() => {
                     watchedCount++;
                     document.getElementById('counter').innerText = `${watchedCount} / ${totalAds} Ads Watched`;
                     status.innerText = "Ad completed!";
