@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock Video</title>
+    <script src="https://telegram.org"></script>
+    <script src='https://libtl.com' data-zone='12444080' data-sdk='show_12444080'></script>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 30px 20px; }
+        .card { background: #1e1e1e; padding: 25px; border-radius: 15px; max-width: 400px; margin: auto; }
+        .progress { font-size: 24px; font-weight: bold; color: #4caf50; margin: 15px 0; }
+        button { background: #2196f3; color: white; border: none; padding: 15px 25px; font-size: 16px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        .unlock-btn { background: #4caf50; display: none; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🎬 Step 2: Watch 5 Ads</h2>
+        <p>Complete 5 short ads to receive your video automatically in the chat.</p>
+        <div class="progress" id="counter">0 / 5 Ads Watched</div>
+        <button id="watchBtn" onclick="watchAd()">▶️ Watch Ad (1/5)</button>
+        <button id="claimBtn" class="unlock-btn" onclick="claimVideo()">✅ Get Video Now</button>
+        <p id="status" style="color: #ff9800; font-size: 14px; margin-top: 15px;"></p>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = urlParams.get('vid');
+        const workerUrl = urlParams.get('worker');
+        const userId = tg.initDataUnsafe?.user?.id;
+
+        let watchedCount = 0;
+        const totalAds = 5;
+
+        function watchAd() {
+            const btn = document.getElementById('watchBtn');
+            const status = document.getElementById('status');
+            btn.disabled = true;
+            status.innerText = "Loading ad, please wait...";
+
+            if (typeof show_12444080 === 'function') {
+                show_12444080().then(() => {
+                    watchedCount++;
+                    document.getElementById('counter').innerText = `${watchedCount} / ${totalAds} Ads Watched`;
+                    status.innerText = "Ad completed!";
+
+                    if (watchedCount < totalAds) {
+                        btn.disabled = false;
+                        btn.innerText = `▶️ Watch Ad (${watchedCount + 1}/${totalAds})`;
+                    } else {
+                        btn.style.display = 'none';
+                        document.getElementById('claimBtn').style.display = 'block';
+                        status.innerText = "All 5 ads completed! Click below to receive your video.";
+                    }
+                }).catch(() => {
+                    btn.disabled = false;
+                    status.innerText = "❌ Ad closed early or unavailable. Try again.";
+                });
+            } else {
+                btn.disabled = false;
+                status.innerText = "Ad script loading... Disable AdBlock and try again.";
+            }
+        }
+
+        async function claimVideo() {
+            const claimBtn = document.getElementById('claimBtn');
+            claimBtn.disabled = true;
+            claimBtn.innerText = "Sending video...";
+
+            const res = await fetch(workerUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "unlock_via_ads",
+                    user_id: userId,
+                    video_id: videoId,
+                    initData: tg.initData
+                })
+            });
+
+            if (res.ok) {
+                tg.close();
+            } else {
+                claimBtn.disabled = false;
+                claimBtn.innerText = "✅ Get Video Now";
+                document.getElementById('status').innerText = "Error: Make sure you joined the required channels first!";
+            }
+        }
+    </script>
+</body>
+</html>
