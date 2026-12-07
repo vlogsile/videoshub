@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unlock Video</title>
     <script src="https://telegram.org"></script>
-    <script src='https://libtl.com' data-zone='12445416' data-sdk='show_12445416'></script>
+    <script src='//libtl.com/sdk.js' data-zone='12445416' data-sdk='show_12445416'></script>
     <style>
         body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 30px 20px; }
         .card { background: #1e1e1e; padding: 25px; border-radius: 15px; max-width: 400px; margin: auto; }
@@ -43,20 +43,43 @@
             btn.disabled = true;
             status.innerText = "Loading ad, please wait...";
 
-            if (typeof show_12445416 === 'function') {
-                show_12445416().then(() => {
-                    watchedCount++;
-                    document.getElementById('counter').innerText = `${watchedCount} / ${totalAds} Ads Watched`;
-                    status.innerText = "Ad completed!";
+            const adFunction = window['show_12445416']; // ضع رقم الزون الجديد مكان ZONE_ID
 
-                    if (watchedCount < totalAds) {
+            if (typeof adFunction === 'function') {
+                // محاولة تشغيل النوع الأول (Interstitial)
+                adFunction().then(() => {
+                    handleAdSuccess();
+                }).catch(() => {
+                    // إذا لم يتوفر، يجرب النوع الثاني (Popup) تلقائياً
+                    adFunction('pop').then(() => {
+                        handleAdSuccess();
+                    }).catch(() => {
                         btn.disabled = false;
-                        btn.innerText = `▶️ Watch Ad (${watchedCount + 1}/${totalAds})`;
-                    } else {
-                        btn.style.display = 'none';
-                        document.getElementById('claimBtn').style.display = 'block';
-                        status.innerText = "All 5 ads completed! Click below to receive your video.";
-                    }
+                        status.innerText = "❌ No ads available right now. Wait 10 seconds and try again.";
+                    });
+                });
+            } else {
+                btn.disabled = false;
+                status.innerText = "Ad script blocked or still loading. Disable AdBlock and try again.";
+            }
+        }
+
+        function handleAdSuccess() {
+            const btn = document.getElementById('watchBtn');
+            const status = document.getElementById('status');
+            watchedCount++;
+            document.getElementById('counter').innerText = `${watchedCount} / ${totalAds} Ads Watched`;
+            status.innerText = "Ad completed!";
+
+            if (watchedCount < totalAds) {
+                btn.disabled = false;
+                btn.innerText = `▶️ Watch Ad (${watchedCount + 1}/${totalAds})`;
+            } else {
+                btn.style.display = 'none';
+                document.getElementById('claimBtn').style.display = 'block';
+                status.innerText = "All 5 ads completed! Click below to receive your video.";
+            }
+        }
                 }).catch(() => {
                     btn.disabled = false;
                     status.innerText = "❌ Ad closed early or unavailable. Try again.";
