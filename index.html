@@ -37,22 +37,24 @@
         let watchedCount = 0;
         const totalAds = 5;
 
-        function watchAd() {
-            const btn = document.getElementById('watchBtn');
-            const status = document.getElementById('status');
-            btn.disabled = true;
-            status.innerText = "Loading ad, please wait...";
+function watchAd() {
+    const btn = document.getElementById('watchBtn');
+    const status = document.getElementById('status');
+    btn.disabled = true;
+    status.innerText = "Loading ad...";
 
-            const adFunction = window['show_12445416']; // ضع رقم الزون الجديد مكان ZONE_ID
-
-            if (typeof adFunction === 'function') {
-                // محاولة تشغيل النوع الأول (Interstitial)
-                adFunction().then(() => {
-                    handleAdSuccess();
-                }).catch(() => {
-                    // إذا لم يتوفر، يجرب النوع الثاني (Popup) تلقائياً
-                    adFunction('pop').then(() => {
-                        handleAdSuccess();
+    if (typeof show_12445416 === 'function') {
+        show_12445416().then(() => {
+            handleAdSuccess();
+        }).catch((err) => {
+            btn.disabled = false;
+            status.innerText = "Monetag Error: " + (err ? JSON.stringify(err) : "No ads available or closed");
+        });
+    } else {
+        btn.disabled = false;
+        status.innerText = "Error: SDK not loaded (Check internet or Monetag status)";
+    }
+}
 
         function handleAdSuccess() {
             const btn = document.getElementById('watchBtn');
