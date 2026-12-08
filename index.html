@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unlock Video</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src='//libtl.com/sdk.js' data-zone='12445416' data-sdk='show_12445416'></script>
+   <script src='//libtl.com/sdk.js' data-zone='12445416' data-sdk='show_12445416'></script>
     <style>
         body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 30px 20px; }
         .card { background: #1e1e1e; padding: 25px; border-radius: 15px; max-width: 400px; margin: auto; }
@@ -37,24 +37,30 @@
         let watchedCount = 0;
         const totalAds = 5;
 
-function watchAd() {
-    const btn = document.getElementById('watchBtn');
-    const status = document.getElementById('status');
-    btn.disabled = true;
-    status.innerText = "Loading ad...";
+        function watchAd() {
+            const btn = document.getElementById('watchBtn');
+            const status = document.getElementById('status');
+            btn.disabled = true;
+            status.innerText = "Loading ad, please wait...";
 
-    if (typeof show_12445416 === 'function') {
-        show_12445416().then(() => {
-            handleAdSuccess();
-        }).catch((err) => {
-            btn.disabled = false;
-            status.innerText = "Monetag Error: " + (err ? JSON.stringify(err) : "No ads available or closed");
-        });
-    } else {
-        btn.disabled = false;
-        status.innerText = "Error: SDK not loaded (Check internet or Monetag status)";
-    }
-}
+            const adFunc = window['show_12445416'];
+
+            if (typeof adFunc === 'function') {
+                adFunc().then(() => {
+                    handleAdSuccess();
+                }).catch(() => {
+                    adFunc('pop').then(() => {
+                        handleAdSuccess();
+                    }).catch((err) => {
+                        btn.disabled = false;
+                        status.innerText = "❌ Error: " + (err ? JSON.stringify(err) : "Ad closed or unavailable. Try again.");
+                    });
+                });
+            } else {
+                btn.disabled = false;
+                status.innerText = "❌ SDK not loaded yet. Wait 5 seconds and try again.";
+            }
+        }
 
         function handleAdSuccess() {
             const btn = document.getElementById('watchBtn');
@@ -70,15 +76,6 @@ function watchAd() {
                 btn.style.display = 'none';
                 document.getElementById('claimBtn').style.display = 'block';
                 status.innerText = "All 5 ads completed! Click below to receive your video.";
-            }
-        }
-                }).catch(() => {
-                    btn.disabled = false;
-                    status.innerText = "❌ Ad closed early or unavailable. Try again.";
-                });
-            } else {
-                btn.disabled = false;
-                status.innerText = "Ad script loading... Disable AdBlock and try again.";
             }
         }
 
@@ -103,7 +100,7 @@ function watchAd() {
             } else {
                 claimBtn.disabled = false;
                 claimBtn.innerText = "✅ Get Video Now";
-                document.getElementById('status').innerText = "Error: Make sure you joined the required channels first!";
+                document.getElementById('status').innerText = "Error sending video. Try again.";
             }
         }
     </script>
