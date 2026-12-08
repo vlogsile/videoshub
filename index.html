@@ -53,16 +53,6 @@
                     // إذا لم يتوفر، يجرب النوع الثاني (Popup) تلقائياً
                     adFunction('pop').then(() => {
                         handleAdSuccess();
-                    }).catch(() => {
-                        btn.disabled = false;
-                        status.innerText = "❌ No ads available right now. Wait 10 seconds and try again.";
-                    });
-                });
-            } else {
-                btn.disabled = false;
-                status.innerText = "Ad script blocked or still loading. Disable AdBlock and try again.";
-            }
-        }
 
         function handleAdSuccess() {
             const btn = document.getElementById('watchBtn');
